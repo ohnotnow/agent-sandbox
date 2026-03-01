@@ -1,3 +1,7 @@
 PROJECT_PLAN.md
 sandbox
 sandbox.yaml
+
+# Dolt database files (added by bd init)
+.dolt/
+*.db
