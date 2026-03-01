@@ -118,6 +118,7 @@ func runContainer(plan Plan) error {
 	args := []string{
 		"run",
 		"--rm",
+		"--init",
 		"--user", uid + ":" + gid,
 		"-e", "HOME=/home/dev",
 		"-e", "USER=dev",
