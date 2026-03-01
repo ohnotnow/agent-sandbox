@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/billy/php-sandbox/internal/assets"
 	"github.com/billy/php-sandbox/internal/templates"
 )
 
@@ -84,7 +85,7 @@ func ensureImage(plan Plan) error {
 }
 
 func buildDockerfile(plan Plan) (string, error) {
-	assetsDir, err := assetDirectory()
+	assetsDir, err := assets.Directory()
 	if err != nil {
 		return "", err
 	}
@@ -186,32 +187,3 @@ func sanitize(value string) string {
 	return out
 }
 
-func assetDirectory() (string, error) {
-	executablePath, err := os.Executable()
-	if err != nil {
-		return "", fmt.Errorf("determine executable path: %w", err)
-	}
-
-	executableDir := filepath.Dir(executablePath)
-	if hasDockerfileAssets(executableDir) {
-		return executableDir, nil
-	}
-
-	cwd, err := os.Getwd()
-	if err != nil {
-		return "", fmt.Errorf("determine current directory: %w", err)
-	}
-	if hasDockerfileAssets(cwd) {
-		return cwd, nil
-	}
-
-	return "", fmt.Errorf("could not find dockerfiles assets next to the binary or in the current directory")
-}
-
-func hasDockerfileAssets(root string) bool {
-	info, err := os.Stat(filepath.Join(root, "dockerfiles"))
-	if err != nil {
-		return false
-	}
-	return info.IsDir()
-}

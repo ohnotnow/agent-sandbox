@@ -8,11 +8,17 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/billy/php-sandbox/internal/assets"
 	"github.com/billy/php-sandbox/internal/config"
 	"github.com/billy/php-sandbox/internal/profile"
 	"github.com/billy/php-sandbox/internal/runtime"
 	"github.com/billy/php-sandbox/internal/templates"
 )
+
+// defaultAssetBaseURL is the raw GitHub URL used to download stubs and
+// dockerfiles when they are not found locally. If you fork this project,
+// change this to point at your own repository.
+const defaultAssetBaseURL = "https://raw.githubusercontent.com/ohnotnow/agent-sandbox/master"
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -56,10 +62,15 @@ func runSetup(args []string) error {
 		return errors.New("this command does not accept positional arguments")
 	}
 
-	stubsDir, err := stubDirectory()
+	if err := assets.EnsureAssets(defaultAssetBaseURL); err != nil {
+		return err
+	}
+	assetsDir, err := assets.Directory()
 	if err != nil {
 		return err
 	}
+	stubsDir := filepath.Join(assetsDir, "stubs")
+
 	profilesDir, err := profile.Directory()
 	if err != nil {
 		return err
@@ -192,6 +203,10 @@ func runLaunch(args []string, shell bool) error {
 		return errors.New("this command does not accept positional arguments")
 	}
 
+	if err := assets.EnsureAssets(defaultAssetBaseURL); err != nil {
+		return err
+	}
+
 	configPath, err := config.DefaultPath()
 	if err != nil {
 		return err
@@ -265,26 +280,3 @@ func printUsage() {
 	fmt.Println("  sandbox shell [--rebuild]")
 }
 
-func stubDirectory() (string, error) {
-	executablePath, err := os.Executable()
-	if err != nil {
-		return "", fmt.Errorf("determine executable path: %w", err)
-	}
-
-	executableDir := filepath.Dir(executablePath)
-	stubsPath := filepath.Join(executableDir, "stubs")
-	if info, err := os.Stat(stubsPath); err == nil && info.IsDir() {
-		return stubsPath, nil
-	}
-
-	cwd, err := os.Getwd()
-	if err != nil {
-		return "", fmt.Errorf("determine current directory: %w", err)
-	}
-	stubsPath = filepath.Join(cwd, "stubs")
-	if info, err := os.Stat(stubsPath); err == nil && info.IsDir() {
-		return stubsPath, nil
-	}
-
-	return "", fmt.Errorf("could not find stubs next to the binary or in the current directory")
-}
