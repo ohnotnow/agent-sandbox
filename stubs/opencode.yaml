@@ -1,0 +1,4 @@
+name: opencode
+command:
+  - opencode
+global-config: ~/.opencode

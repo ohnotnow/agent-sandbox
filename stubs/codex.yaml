@@ -1,0 +1,4 @@
+name: codex
+command:
+  - codex
+global-config: ~/.codex
