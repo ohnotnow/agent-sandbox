@@ -1,0 +1,12 @@
+{"created_at":"2026-03-02T19:33:11Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs","issue_id":"agent-sandbox-5bs.1","type":"parent-child"}
+{"created_at":"2026-03-02T19:33:21Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs","issue_id":"agent-sandbox-5bs.2","type":"parent-child"}
+{"created_at":"2026-03-02T19:36:27Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs.1","issue_id":"agent-sandbox-5bs.2","type":"blocks"}
+{"created_at":"2026-03-02T19:33:53Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs","issue_id":"agent-sandbox-5bs.3","type":"parent-child"}
+{"created_at":"2026-03-02T19:34:14Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs","issue_id":"agent-sandbox-5bs.4","type":"parent-child"}
+{"created_at":"2026-03-02T19:36:26Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs.3","issue_id":"agent-sandbox-5bs.4","type":"blocks"}
+{"created_at":"2026-03-02T19:34:38Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs","issue_id":"agent-sandbox-5bs.5","type":"parent-child"}
+{"created_at":"2026-03-02T19:36:26Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs.3","issue_id":"agent-sandbox-5bs.5","type":"blocks"}
+{"created_at":"2026-03-02T19:35:14Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs","issue_id":"agent-sandbox-5bs.6","type":"parent-child"}
+{"created_at":"2026-03-02T19:36:06Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs","issue_id":"agent-sandbox-5bs.7","type":"parent-child"}
+{"created_at":"2026-03-02T19:36:26Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs.5","issue_id":"agent-sandbox-5bs.7","type":"blocks"}
+{"created_at":"2026-03-02T19:36:27Z","created_by":"ohffs","depends_on_id":"agent-sandbox-5bs.6","issue_id":"agent-sandbox-5bs.7","type":"blocks"}
