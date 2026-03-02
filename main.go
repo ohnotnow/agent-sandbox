@@ -22,6 +22,9 @@ const defaultAssetBaseURL = "https://raw.githubusercontent.com/ohnotnow/agent-sa
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return
+		}
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
@@ -121,8 +124,16 @@ func runInit(args []string) error {
 		return err
 	}
 
+	globalCfg, err := config.LoadGlobal()
+	if err != nil {
+		return err
+	}
+
 	if *agent == "" {
-		return errors.New("missing required flag: --agent")
+		*agent = globalCfg.DefaultAgent
+	}
+	if *agent == "" {
+		return errors.New("missing required flag: --agent (or set default_agent in ~/.config/sandbox/config.yaml)")
 	}
 
 	if *projectType == "" {
@@ -132,10 +143,17 @@ func runInit(args []string) error {
 		}
 		detectedType, err := templates.Detect(cwd)
 		if err != nil {
-			return err
+			// auto-detect failed; fall back to global default
+			if globalCfg.DefaultType != "" {
+				*projectType = globalCfg.DefaultType
+				fmt.Printf("using default project type from global config: %s\n", *projectType)
+			} else {
+				return err
+			}
+		} else {
+			*projectType = detectedType
+			fmt.Printf("detected project type: %s\n", *projectType)
 		}
-		*projectType = detectedType
-		fmt.Printf("detected project type: %s\n", *projectType)
 	}
 	if err := templates.Validate(*projectType); err != nil {
 		return err
@@ -195,6 +213,7 @@ func runLaunch(args []string, shell bool) error {
 	fs := flag.NewFlagSet("start", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	rebuild := fs.Bool("rebuild", false, "force rebuilding the Docker image")
+	remoteURI := fs.String("remote", "", "remote host URI (ssh://user@host)")
 
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -255,6 +274,11 @@ func runLaunch(args []string, shell bool) error {
 		return err
 	}
 
+	globalCfg, err := config.LoadGlobal()
+	if err != nil {
+		return err
+	}
+
 	plan := runtime.Plan{
 		ProjectName:           projectCfg.Name,
 		ProjectType:           projectCfg.Type,
@@ -265,6 +289,8 @@ func runLaunch(args []string, shell bool) error {
 		Command:               command,
 		Template:              template,
 		ForceRebuild:          *rebuild,
+		Remote:                *remoteURI,
+		GithubToken:           globalCfg.ResolveGithubToken(),
 	}
 
 	return runtime.Run(plan)
@@ -276,7 +302,7 @@ func printUsage() {
 	fmt.Println("Usage:")
 	fmt.Println("  sandbox setup [--force]")
 	fmt.Println("  sandbox init [--type <type>] --agent <profile> [--name <project-name>] [--force]")
-	fmt.Println("  sandbox start [--rebuild]")
-	fmt.Println("  sandbox shell [--rebuild]")
+	fmt.Println("  sandbox start [--rebuild] [--remote ssh://user@host]")
+	fmt.Println("  sandbox shell [--rebuild] [--remote ssh://user@host]")
 }
 

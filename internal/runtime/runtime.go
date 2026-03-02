@@ -24,9 +24,15 @@ type Plan struct {
 	Command               []string
 	Template              templates.Template
 	ForceRebuild          bool
+	Remote                string // empty for local, "ssh://user@host" for remote
+	GithubToken           string // resolved GitHub token for remote git push
 }
 
 func Run(plan Plan) error {
+	if plan.Remote != "" {
+		return runRemote(plan)
+	}
+
 	if _, err := exec.LookPath("docker"); err != nil {
 		return fmt.Errorf("docker is not installed or not on PATH")
 	}
